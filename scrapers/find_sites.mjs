@@ -18,13 +18,14 @@ import { fileURLToPath } from "node:url";
 import { verifySite } from "./enrich_ai.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const IN = path.join(ROOT, "data", "pappers_results.json");
+
 const OUT = path.join(ROOT, "data", "enrichment.json");
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 const PAUSE_MS = 2500;
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+const IN = opt("--in", path.join(ROOT, "data", "pappers_results.json"));   // --in : autre liste (même format, ou {companies:[…]})
 const LIMIT = parseInt(opt("--limit", "0"), 10), DEPT = opt("--dept", null), NAF = opt("--naf", null), FORCE = args.includes("--force");
 
 const EXCLUDE = /pappers|societe\.com|annuaire-entreprises|infogreffe|linkedin|indeed|facebook|instagram|pagesjaunes|kompass|verif\.com|manageo|lefigaro|lesechos|google\.|bing\.com|wikipedia|b-reputation|score3|ellisphere|creditsafe|dnb\.com|glassdoor|welcometothejungle|hellowork|jobteaser|apec\.fr|francetravail|pole-emploi|monster|jooble|leboncoin|yelp|trustpilot|europages|solocal|scores-et-decisions|rubypayeur|inpi\.fr|bodacc|legifrance|rocketreach|zoominfo|infonet|corporama|siren\.fr|sirene|prospectavenue|entreprises\.gouv|data\.gouv|societeinfo|dirigeants\.bfmtv|lannuaire|118|mappy|cylex|hoodspot|firmania|opendatasoft|figaro|capital\.fr|challenges|usinenouvelle|ouest-france|leparisien|youtube|twitter|x\.com|tiktok|pinterest|amazon|jobijoba|meteojob|regionsjob|talent\.com|glassdoor|jobrapido|optioncarriere|neuvoo|adzuna|staffme|qapa\.fr|interimaire\.fr|mission-interim|urssaf|impots|service-public|cci\.fr|cma-france|pappers\.fr|dnb|creditsafe|lebonagent|malt\.fr|freework|indeed|welcome/i;
@@ -97,7 +98,7 @@ function classify(text) {
 
 async function main() {
   const src = loadJSON(IN, null); if (!src) { console.error("❌ data/pappers_results.json introuvable"); process.exit(1); }
-  let companies = [...(src.succession?.companies || []), ...(src.distressed?.companies || [])];
+  let companies = [...(src.succession?.companies || []), ...(src.distressed?.companies || []), ...(src.companies || [])];
   if (DEPT) companies = companies.filter((c) => c.departement === DEPT);
   if (NAF) companies = companies.filter((c) => c.code_naf === NAF);
   const cache = loadJSON(OUT, {});

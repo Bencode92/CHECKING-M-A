@@ -31,3 +31,4 @@ scrapers/data/enrichment.json
 .site/
 data/.backups/
 data/*.json.tmp
+data/ett75_a_qualifier.json
